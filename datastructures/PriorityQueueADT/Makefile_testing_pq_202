@@ -1,0 +1,140 @@
+#############################################################################
+# File name:  Makefile_testing_pq_202
+# Author:     chadd williams
+# Date:       Sept 30, 2022
+# Class:      CS300
+# Assignment: PQ
+# Purpose:		Build code to test student code
+#############################################################################
+
+CFLAGS=-g -Wall 
+#-Wno-unused-function
+EXECS=bin/pqdriver1_202 bin/pqdriver2_202 bin/pqMemTest_202 \
+bin/pqdriverpublic bin/scheduler
+OBJS=bin/pqueue.o ../ListADT/bin/list.o ../ListADT/bin/driverUtil_202.o
+HEADERS=include/pqueue.h ../ListADT/include/list.h \
+ ../ListADT/include/driverUtil_202.h
+all: runTests
+
+
+../ListADT/Makefile_testing_A_202:
+	@echo
+	@echo ../ListADT/Makefile_testing_A_202 not found!
+	@echo Install List A Test Cases before continuing!
+	@echo
+	@false
+
+
+# force a recipe to run
+# https://www.gnu.org/software/make/manual/make.html#Force-Targets
+FORCE:
+
+# invoke student makefile
+bin/pqueue.o: FORCE
+	make bin/pqueue.o 
+
+bin/pqdriverpublic: FORCE
+	- make bin/pqdriverpublic
+
+bin/scheduler: FORCE
+	- make bin/scheduler
+
+# invoke student makefile
+../ListADT/bin/list.o: FORCE
+	cd ../ListADT; make bin/list.o 
+
+../ListADT/bin/driverUtil_202.o: FORCE
+	cd ../ListADT; make -f Makefile_testing_A_202 bin/driverUtil_202.o
+
+# Makefile Variables
+# $@ file name that is the target
+# $< the first file in the dependency list
+# $^ all the files in the dependency list
+
+
+
+bin/pqdriver1_202: bin/pqdriver1_202.o ${OBJS}
+	gcc -o $@ ${CFLAGS} $^
+
+bin/pqdriver1_202.o: src/pqdriver1_202.c ${HEADERS}
+	gcc -c -o $@ ${CFLAGS} $<
+
+bin/pqdriver2_202: bin/pqdriver2_202.o ${OBJS}
+	gcc -o $@ ${CFLAGS} $^
+
+bin/pqdriver2_202.o: src/pqdriver2_202.c ${HEADERS}
+	gcc -c -o $@ ${CFLAGS} $<
+
+bin/pqMemTest_202: bin/pqMemTest_202.o ${OBJS}
+	gcc -o $@ ${CFLAGS} $^
+
+bin/pqMemTest_202.o: src/pqMemTest_202.c ${HEADERS}
+	gcc -c -o $@ ${CFLAGS} $<
+
+tarball:
+	tar czf ../PQ_Drivers.tar.gz src/pqdriver* src/pqMemTest_202.c\
+	 Makefile_testing_pq_202 data/expectedScheduler.txt data/*.dat
+
+clean:
+	rm -rf ${EXECS} bin/*.o scheduler.out scheduler.err pq*_202.out\
+	 pq*_202.err v_pq*_202.out v_pq*_202.err pqdriverpublic.out \
+	 pqdriverpublic.err v_pqdriverpublic.* v_scheduler.out
+
+# if a command fails, ex: if grep FAILS to find FAILURE
+# (which is the desired outcome in our case), then 
+# make reports an error and STOPS.
+# prepending - on the front of a command tells make to
+# keep going even if that command fails. However, this causes
+# make to report an '(ignored)' error, which is awkward.
+#
+# Appending '|| true' ORs the result of the command
+# with true, always producing true, thus masking an 
+# error from make.
+#
+# technically, you only need to use '|| true' in our
+# situation but both are shown here for teaching purposes.
+runTests: ../ListADT/Makefile_testing_A_202 ${EXECS}
+	- bin/pqdriver1_202 > pqdriver1_202.out 2> pqdriver1_202.err || true
+	- grep FAILURE pqdriver1_202.out || true
+	@echo
+	- grep ERROR pqdriver1_202.err || true
+	@echo
+
+	- bin/pqdriver2_202 > pqdriver2_202.out 2> pqdriver2_202.err || true
+	- grep FAILURE pqdriver2_202.out || true
+	@echo
+	- grep ERROR pqdriver2_202.err || true
+	@echo
+	- bin/pqMemTest_202 > pqMemTest_202.out 2> pqMemTest_202.err || true
+	- grep FAILURE pqMemTest_202.out || true
+	@echo
+	- grep ERROR pqMemTest_202.err || true
+	@echo
+	- bin/pqdriverpublic > pqdriverpublic.out 2> pqdriverpublic.err || true
+	- grep FAILURE pqdriverpublic.out || true
+	@echo
+	- grep ERROR pqdriverpublic.err || true
+	@echo
+	- bin/scheduler > scheduler.out 2> scheduler.err || true
+	- diff -Bw data/expectedScheduler.txt scheduler.out || true
+	@echo
+	- grep ERROR pqdriverpublic.err || true
+	@echo
+
+runValgrind: ../ListADT/Makefile_testing_A_202 ${EXECS}
+	- valgrind ${VALGRIND_FLAGS} bin/pqdriver1_202 > v_pqdriver1_202.out 2>&1 || true
+	- grep ERROR v_pqdriver1_202.out || true
+	@echo
+	- valgrind ${VALGRIND_FLAGS} bin/pqdriver2_202 > v_pqdriver2_202.out 2>&1 || true
+	- grep ERROR v_pqdriver2_202.out || true
+	@echo
+	- valgrind ${VALGRIND_FLAGS} bin/pqMemTest_202 > v_pqMemTest_202.out 2>&1 || true
+	- grep ERROR v_pqMemTest_202.out || true
+	@echo
+	- valgrind ${VALGRIND_FLAGS} bin/pqdriverpublic > \
+	v_pqdriverpublic.out 2>&1 || true
+	- grep ERROR v_pqdriverpublic.out || true
+	@echo
+	- valgrind ${VALGRIND_FLAGS} bin/scheduler > v_scheduler.out 2>&1 || true
+	- grep ERROR v_scheduler.out || true
+	@echo

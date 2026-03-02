@@ -1,0 +1,119 @@
+#############################################################################
+# File name:  Makefile_testing_A_202
+# Author:     chadd williams
+# Date:       Sept 30, 2022
+# Class:      CS300
+# Assignment: List Part A
+# Purpose:		Build code to test student code
+#############################################################################
+
+CFLAGS=-g -Wall 
+#-Wno-unused-function
+EXECS=bin/listdriver_A_Big_202 bin/listdriver_A_1_202 bin/listdriver_A_2_202\
+bin/listdriver_A_3_202 bin/listdriver_A_4_202 bin/listdriver_A_5_202
+all: runTests
+
+# invoke student makefile
+bin/list.o:
+	make bin/list.o 
+
+# Makefile Variables
+# $@ file name that is the target
+# $< the first file in the dependency list
+# $^ all the files in the dependency list
+
+bin/driverUtil_202.o: src/driverUtil_202.c include/driverUtil_202.h
+	gcc -c -o $@ ${CFLAGS} $<
+
+bin/listdriver_A_Big_202: bin/listdriver_A_Big_202.o bin/list.o bin/driverUtil_202.o
+	gcc -o $@ ${CFLAGS} $^
+
+bin/listdriver_A_Big_202.o: src/listdriver_A_Big_202.c include/list.h include/driverUtil_202.h
+	gcc -c -o $@ ${CFLAGS} $<
+
+bin/listdriver_A_1_202: bin/listdriver_A_1_202.o bin/list.o bin/driverUtil_202.o
+	gcc -o $@ ${CFLAGS} $^
+
+bin/listdriver_A_1_202.o: src/listdriver_A_1_202.c include/driverUtil_202.h include/list.h
+	gcc -c -o $@ ${CFLAGS} $<
+
+bin/listdriver_A_2_202: bin/listdriver_A_2_202.o bin/list.o bin/driverUtil_202.o
+	gcc -o $@ ${CFLAGS} $^
+
+bin/listdriver_A_2_202.o: src/listdriver_A_2_202.c include/driverUtil_202.h include/list.h
+	gcc -c -o $@ ${CFLAGS} $<
+
+bin/listdriver_A_3_202: bin/listdriver_A_3_202.o bin/list.o bin/driverUtil_202.o
+	gcc -o $@ ${CFLAGS} $^
+
+bin/listdriver_A_3_202.o: src/listdriver_A_3_202.c include/driverUtil_202.h include/list.h
+	gcc -c -o $@ ${CFLAGS} $<
+
+bin/listdriver_A_4_202: bin/listdriver_A_4_202.o bin/list.o bin/driverUtil_202.o
+	gcc -o $@ ${CFLAGS} $^
+
+bin/listdriver_A_4_202.o: src/listdriver_A_4_202.c include/driverUtil_202.h include/list.h
+	gcc -c -o $@ ${CFLAGS} $<
+
+bin/listdriver_A_5_202: bin/listdriver_A_5_202.o bin/list.o bin/driverUtil_202.o
+	gcc -o $@ ${CFLAGS} $^
+
+bin/listdriver_A_5_202.o: src/listdriver_A_5_202.c include/driverUtil_202.h include/list.h
+	gcc -c -o $@ ${CFLAGS} $<
+
+tarball:
+	tar czf ../ListPartA_Drivers.tar.gz include/driverUtil_202.h\
+	 src/driverUtil_202.c src/listdriver_A_*.c Makefile_testing_A_202
+
+clean:
+	rm -rf ${EXECS} bin/*.o listdriver_A_*_202.out listdriver_A_*_202.err
+
+# if a command fails, ex: if grep FAILS to find FAILURE
+# (which is the desired outcome in our case), then 
+# make reports an error and STOPS.
+# prepending - on the front of a command tells make to
+# keep going even if that command fails. However, this causes
+# make to report an '(ignored)' error, which is awkward.
+#
+# Appending '|| true' ORs the result of the command
+# with true, always producing true, thus masking an 
+# error from make.
+#
+# technically, you only need to use '|| true' in our
+# situation but both are shown here for teaching purposes.
+runTests: ${EXECS}
+	- bin/listdriver_A_1_202 > listdriver_A_1_202.out 2> listdriver_A_1_202.err || true
+	- grep FAILURE listdriver_A_1_202.out || true
+	@echo
+	- grep ERROR listdriver_A_1_202.err || true
+	@echo
+
+	- bin/listdriver_A_2_202 > listdriver_A_2_202.out 2> listdriver_A_2_202.err || true
+	- grep FAILURE listdriver_A_2_202.out || true
+	@echo
+	- grep ERROR listdriver_A_2_202.err || true
+	@echo
+
+	- bin/listdriver_A_3_202 > listdriver_A_3_202.out 2> listdriver_A_3_202.err || true
+	- grep FAILURE listdriver_A_3_202.out || true
+	@echo
+	- grep ERROR listdriver_A_3_202.err || true
+	@echo
+
+	- bin/listdriver_A_4_202 > listdriver_A_4_202.out 2> listdriver_A_4_202.err || true
+	- grep FAILURE listdriver_A_4_202.out || true
+	@echo
+	- grep ERROR listdriver_A_4_202.err || true
+	@echo
+
+	- bin/listdriver_A_5_202 > listdriver_A_5_202.out 2> listdriver_A_5_202.err || true
+	- grep FAILURE listdriver_A_5_202.out || true
+	@echo
+	- grep ERROR listdriver_A_5_202.err || true
+	@echo
+
+	- bin/listdriver_A_Big_202 > listdriver_A_Big_202.out 2> listdriver_A_Big_202.err || true
+	- grep FAILURE listdriver_A_Big_202.out || true
+	@echo
+	- grep ERROR listdriver_A_Big_202.err || true
+	@echo

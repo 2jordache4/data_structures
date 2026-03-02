@@ -1,0 +1,8 @@
+{
+  "files.associations": {
+    "list.h": "c",
+    "runway.h": "c",
+    "stdbool.h": "c"
+  },
+  "editor.rulers": [80]
+}
